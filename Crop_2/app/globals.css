@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+	color-scheme: dark;
+	--background: #020617;
+	--foreground: #e2e8f0;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	color: var(--foreground);
+	background: radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.16), transparent 55%),
+		radial-gradient(circle at 80% 0%, rgba(59, 130, 246, 0.12), transparent 50%),
+		#020617;
+	@apply antialiased;
+}
+
+button {
+	@apply rounded-xl px-4 py-3 font-medium;
+}
+
+@layer base {
+	::selection {
+		@apply bg-emerald-400/40 text-white;
+	}
+
+	a {
+		@apply transition-colors;
+	}
+}
+

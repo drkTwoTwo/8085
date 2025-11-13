@@ -1,0 +1,10 @@
+{
+  "/page": "app/page.js",
+  "/scan/page": "app/scan/page.js",
+  "/about/page": "app/about/page.js",
+  "/subscribe/page": "app/subscribe/page.js",
+  "/dashboard/page": "app/dashboard/page.js",
+  "/api/scans/record/route": "app/api/scans/record/route.js",
+  "/results/page": "app/results/page.js",
+  "/api/gemini/info/route": "app/api/gemini/info/route.js"
+}
