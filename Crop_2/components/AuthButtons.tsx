@@ -74,32 +74,32 @@ export default function AuthButtons() {
 
 	if (userEmail) {
 		return (
-			<div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
+			<div className="flex flex-col gap-4 rounded-2xl border border-slate-300 bg-white/80 p-4 backdrop-blur">
 				<div className="flex items-center justify-between gap-3">
 					<div>
-						<p className="text-xs uppercase tracking-wide text-slate-400">Signed in</p>
-						<p className="text-sm font-medium text-white">{userEmail}</p>
+						<p className="text-xs uppercase tracking-wide text-slate-500">Signed in</p>
+						<p className="text-sm font-medium text-slate-900">{userEmail}</p>
 					</div>
-					<button onClick={signOut} className="rounded-xl border border-white/10 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition hover:border-emerald-400 hover:bg-emerald-400/20">
+					<button onClick={signOut} className="rounded-xl border border-slate-300 bg-white/10 px-4 py-2 text-xs font-semibold text-slate-900 transition hover:border-emerald-400 hover:bg-emerald-400/20">
 						Sign out
 					</button>
 				</div>
-				<p className="text-xs text-slate-400">
-					View your <Link href="/dashboard" className="text-emerald-300 hover:text-emerald-200">dashboard</Link> or manage your profile from the navigation bar.
+				<p className="text-xs text-slate-500">
+					View your <Link href="/dashboard" className="text-emerald-700 hover:text-emerald-800 font-semibold">dashboard</Link> or manage your profile from the navigation bar.
 				</p>
 			</div>
 		)
 	}
 
 	return (
-		<div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
+		<div className="flex flex-col gap-4 rounded-2xl border border-slate-300 bg-white/80 p-4 backdrop-blur">
 			<div className="grid gap-2">
-				<label className="text-xs font-semibold uppercase tracking-wide text-slate-400">Email</label>
+				<label className="text-xs font-semibold uppercase tracking-wide text-slate-500">Email</label>
 				<input
 					type="email"
 					value={email}
 					onChange={e => setEmail(e.target.value)}
-					className="rounded-xl border border-white/10 bg-slate-950/60 px-4 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
+					className="rounded-xl border border-slate-300 bg-white/60 px-4 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
 					placeholder="you@example.com"
 				/>
 			</div>
@@ -113,18 +113,18 @@ export default function AuthButtons() {
 				</button>
 				<button
 					onClick={signInWithGoogle}
-					className="flex-1 rounded-xl border border-white/10 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/15"
+					className="flex-1 rounded-xl border border-slate-300 bg-white/10 px-4 py-3 text-sm font-semibold text-slate-900 transition hover:border-white/30 hover:bg-white/15"
 				>
 					Sign in with Google
 				</button>
 			</div>
-			<div className="text-xs text-slate-400">
+			<div className="text-xs text-slate-500">
 				<span>Prefer a password? </span>
-				<Link href="/auth/login" className="font-semibold text-emerald-300 hover:text-emerald-200">Sign in</Link>
+				<Link href="/auth/login" className="font-semibold text-emerald-700 hover:text-emerald-800">Sign in</Link>
 				<span> · </span>
-				<Link href="/auth/register" className="font-semibold text-emerald-300 hover:text-emerald-200">Create account</Link>
+				<Link href="/auth/register" className="font-semibold text-emerald-700 hover:text-emerald-800">Create account</Link>
 			</div>
-			{message && <p className="text-xs text-emerald-300">{message}</p>}
+			{message && <p className="text-xs text-emerald-700 font-semibold">{message}</p>}
 			{error && <p className="text-xs text-rose-300">{error}</p>}
 		</div>
 	)

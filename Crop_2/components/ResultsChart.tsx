@@ -12,7 +12,7 @@ export default function ResultsChart({ good, bad, className }: { good: number, b
 	]
 
 	return (
-		<div className={`h-64 w-full rounded-3xl border border-white/5 bg-gradient-to-b from-slate-900/60 to-slate-950/60 p-4 ${className ?? ''}`}>
+		<div className={`h-64 w-full rounded-3xl border border-slate-200 bg-gradient-to-b from-slate-900/60 to-slate-950/60 p-4 ${className ?? ''}`}>
 			<ResponsiveContainer width="100%" height="100%">
 				<PieChart>
 					<Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>

@@ -57,20 +57,20 @@ export default function RegisterPage() {
 
 	return (
 		<main className="px-6 py-16">
-			<div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-slate-900/70 p-8 backdrop-blur">
+			<div className="mx-auto max-w-md rounded-3xl border border-slate-300 bg-slate-900/70 p-8 backdrop-blur">
 				<motion.div
 					initial={{ opacity: 0, y: 16 }}
 					animate={{ opacity: 1, y: 0 }}
 					transition={{ duration: 0.5 }}
 				>
-					<h1 className="text-3xl font-semibold tracking-tight text-white">Create your account</h1>
-					<p className="mt-2 text-sm text-slate-300">
+					<h1 className="text-3xl font-semibold tracking-tight text-slate-900">Create your account</h1>
+					<p className="mt-2 text-sm text-slate-600">
 						Save your scans, track plant health trends, and unlock personalized care insights.
 					</p>
 
 					<form onSubmit={handleRegister} className="mt-8 space-y-5">
 						<div className="space-y-2">
-							<label htmlFor="name" className="text-xs font-medium uppercase tracking-wide text-slate-400">
+							<label htmlFor="name" className="text-xs font-medium uppercase tracking-wide text-slate-500">
 								Full name
 							</label>
 							<input
@@ -79,13 +79,13 @@ export default function RegisterPage() {
 								autoComplete="name"
 								value={name}
 								onChange={e => setName(e.target.value)}
-								className="w-full rounded-xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
+								className="w-full rounded-xl border border-slate-300 bg-white/60 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
 								placeholder="Jamie Grower"
 							/>
 						</div>
 
 						<div className="space-y-2">
-							<label htmlFor="email" className="text-xs font-medium uppercase tracking-wide text-slate-400">
+							<label htmlFor="email" className="text-xs font-medium uppercase tracking-wide text-slate-500">
 								Email
 							</label>
 							<input
@@ -95,13 +95,13 @@ export default function RegisterPage() {
 								autoComplete="email"
 								value={email}
 								onChange={e => setEmail(e.target.value)}
-								className="w-full rounded-xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
+								className="w-full rounded-xl border border-slate-300 bg-white/60 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
 								placeholder="jamie@plants.ai"
 							/>
 						</div>
 
 						<div className="space-y-2">
-							<label htmlFor="password" className="text-xs font-medium uppercase tracking-wide text-slate-400">
+							<label htmlFor="password" className="text-xs font-medium uppercase tracking-wide text-slate-500">
 								Password
 							</label>
 							<input
@@ -111,12 +111,12 @@ export default function RegisterPage() {
 								autoComplete="new-password"
 								value={password}
 								onChange={e => setPassword(e.target.value)}
-								className="w-full rounded-xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
+								className="w-full rounded-xl border border-slate-300 bg-white/60 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
 							/>
 						</div>
 
 						<div className="space-y-2">
-							<label htmlFor="confirmPassword" className="text-xs font-medium uppercase tracking-wide text-slate-400">
+							<label htmlFor="confirmPassword" className="text-xs font-medium uppercase tracking-wide text-slate-500">
 								Confirm password
 							</label>
 							<input
@@ -126,7 +126,7 @@ export default function RegisterPage() {
 								autoComplete="new-password"
 								value={confirmPassword}
 								onChange={e => setConfirmPassword(e.target.value)}
-								className="w-full rounded-xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
+								className="w-full rounded-xl border border-slate-300 bg-white/60 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
 							/>
 						</div>
 
@@ -162,7 +162,7 @@ export default function RegisterPage() {
 									setLoading(false)
 								}
 							}}
-							className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:border-white/40 hover:bg-white/10"
+							className="w-full rounded-2xl border border-slate-300 bg-white/80 px-4 py-3 text-sm font-semibold text-slate-900 transition hover:border-white/40 hover:bg-white/10"
 						>
 							Sign up with Google
 						</button>
@@ -171,7 +171,7 @@ export default function RegisterPage() {
 					{error && <p className="mt-4 text-sm text-rose-300">{error}</p>}
 					{message && <p className="mt-4 text-sm text-emerald-300">{message}</p>}
 
-					<p className="mt-8 text-center text-sm text-slate-400">
+					<p className="mt-8 text-center text-sm text-slate-500">
 						Already have an account?{' '}
 						<Link href="/auth/login" className="font-semibold text-emerald-300 hover:text-emerald-200">
 							Sign in

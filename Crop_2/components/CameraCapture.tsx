@@ -6,11 +6,12 @@ type Props = {
 	onCapture: (blob: Blob) => void
 	captureIntervalMs?: number
 	className?: string
+	disabled?: boolean
 }
 
 type CameraState = 'idle' | 'requesting' | 'streaming' | 'error'
 
-export default function CameraCapture({ onCapture, captureIntervalMs = 1500, className }: Props) {
+export default function CameraCapture({ onCapture, captureIntervalMs = 1500, className, disabled = false }: Props) {
 	const videoRef = useRef<HTMLVideoElement | null>(null)
 	const canvasRef = useRef<HTMLCanvasElement | null>(null)
 	const intervalRef = useRef<NodeJS.Timeout | null>(null)
@@ -30,6 +31,7 @@ export default function CameraCapture({ onCapture, captureIntervalMs = 1500, cla
 	}, [])
 
 	const capture = useCallback(() => {
+		if (disabled) return
 		const video = videoRef.current
 		const canvas = canvasRef.current
 		if (!video || !canvas) return
@@ -44,7 +46,7 @@ export default function CameraCapture({ onCapture, captureIntervalMs = 1500, cla
 		canvas.toBlob((blob) => {
 			if (blob) onCapture(blob)
 		}, 'image/jpeg', 0.9)
-	}, [onCapture])
+	}, [onCapture, disabled])
 
 	const start = useCallback(async () => {
 		if (typeof window === 'undefined') return
@@ -53,7 +55,7 @@ export default function CameraCapture({ onCapture, captureIntervalMs = 1500, cla
 
 		if (!window.isSecureContext && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
 			setState('error')
-			setMessage('Camera access requires HTTPS when using a LAN/IP address. Please open LeafGuard over https:// or run it on localhost.')
+			setMessage('Camera access requires HTTPS when using a LAN/IP address. Please open Krishiঅসম over https:// or run it on localhost.')
 			return
 		}
 
@@ -98,9 +100,9 @@ export default function CameraCapture({ onCapture, captureIntervalMs = 1500, cla
 
 	return (
 		<div className={`flex flex-col gap-3 ${className ?? ''}`}>
-			<div className="relative overflow-hidden rounded-3xl border border-white/10 bg-black/40">
+			<div className="relative overflow-hidden rounded-3xl border border-slate-300 bg-white/40">
 				{state !== 'streaming' && (
-					<div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-slate-950/80 px-6 text-center text-sm text-slate-200">
+					<div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-white/80 px-6 text-center text-sm text-slate-700">
 						{state === 'requesting' && <p>Waiting for camera access… Check your browser prompt.</p>}
 						{state === 'error' && (
 							<>
@@ -110,7 +112,7 @@ export default function CameraCapture({ onCapture, captureIntervalMs = 1500, cla
 										stopStream()
 										start()
 									}}
-									className="rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:border-emerald-300"
+									className="rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-slate-900 hover:border-emerald-300"
 								>
 									Try again
 								</button>
@@ -133,18 +135,18 @@ export default function CameraCapture({ onCapture, captureIntervalMs = 1500, cla
 					disabled={state === 'requesting'}
 					className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
 						state === 'streaming'
-							? 'border border-white/10 bg-white/10 text-white hover:border-rose-400 hover:bg-rose-500/20'
+							? 'border border-slate-300 bg-white/10 text-slate-900 hover:border-rose-400 hover:bg-rose-500/20'
 							: 'border border-emerald-400/30 bg-emerald-400/10 text-emerald-100 hover:border-emerald-300 hover:bg-emerald-400/20'
 					} disabled:cursor-not-allowed disabled:opacity-60`}
 				>
 					{state === 'streaming' ? 'Pause auto capture' : state === 'requesting' ? 'Requesting camera…' : 'Start auto capture'}
 				</button>
 				{state === 'streaming' && (
-					<span className="text-xs text-emerald-200">Capturing every {(captureIntervalMs ?? 1500) / 1000}s</span>
+					<span className="text-xs text-emerald-700 font-semibold">Capturing every {(captureIntervalMs ?? 1500) / 1000}s</span>
 				)}
 			</div>
 			<canvas ref={canvasRef} className="hidden" />
-			<p className="text-center text-xs text-slate-400">
+			<p className="text-center text-xs text-slate-500">
 				Auto-capturing for detection… hold steady. {state === 'error' && message ? `(${message})` : ''}
 			</p>
 		</div>

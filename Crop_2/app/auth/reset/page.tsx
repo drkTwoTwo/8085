@@ -62,19 +62,19 @@ export default function ResetPasswordPage() {
 
 	return (
 		<main className="px-6 py-16">
-			<div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-slate-900/70 p-8 backdrop-blur">
+			<div className="mx-auto max-w-md rounded-3xl border border-slate-300 bg-slate-900/70 p-8 backdrop-blur">
 				<motion.div
 					initial={{ opacity: 0, y: 16 }}
 					animate={{ opacity: 1, y: 0 }}
 					transition={{ duration: 0.5 }}
 				>
-					<h1 className="text-3xl font-semibold tracking-tight text-white">Reset your password</h1>
-					<p className="mt-2 text-sm text-slate-300">
+					<h1 className="text-3xl font-semibold tracking-tight text-slate-900">Reset your password</h1>
+					<p className="mt-2 text-sm text-slate-600">
 						Enter a new password to secure your account.
 					</p>
 
 					{status === 'idle' && (
-						<p className="mt-6 text-sm text-slate-400">
+						<p className="mt-6 text-sm text-slate-500">
 							Checking your reset link… If this screen does not update, open the reset link from the same device again.
 						</p>
 					)}
@@ -82,7 +82,7 @@ export default function ResetPasswordPage() {
 					{status !== 'idle' && (
 						<form onSubmit={handleReset} className="mt-8 space-y-5">
 							<div className="space-y-2">
-								<label htmlFor="password" className="text-xs font-medium uppercase tracking-wide text-slate-400">
+								<label htmlFor="password" className="text-xs font-medium uppercase tracking-wide text-slate-500">
 									New password
 								</label>
 								<input
@@ -91,12 +91,12 @@ export default function ResetPasswordPage() {
 									required
 									value={password}
 									onChange={e => setPassword(e.target.value)}
-									className="w-full rounded-xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
+									className="w-full rounded-xl border border-slate-300 bg-white/60 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
 								/>
 							</div>
 
 							<div className="space-y-2">
-								<label htmlFor="confirmPassword" className="text-xs font-medium uppercase tracking-wide text-slate-400">
+								<label htmlFor="confirmPassword" className="text-xs font-medium uppercase tracking-wide text-slate-500">
 									Confirm password
 								</label>
 								<input
@@ -105,7 +105,7 @@ export default function ResetPasswordPage() {
 									required
 									value={confirmPassword}
 									onChange={e => setConfirmPassword(e.target.value)}
-									className="w-full rounded-xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
+									className="w-full rounded-xl border border-slate-300 bg-white/60 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
 								/>
 							</div>
 

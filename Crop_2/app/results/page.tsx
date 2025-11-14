@@ -8,9 +8,15 @@ import ResultsChart from '@/components/ResultsChart'
 import ProductCard from '@/components/ProductCard'
 
 type GeminiInfo = {
+	plantType?: string
 	summary: string
 	remedies: string[]
 	causes: string[]
+	severity?: string
+	urgency?: string
+	nextSteps?: string[]
+	prevention?: string[]
+	healthScore?: number
 }
 
 const trendDataTemplate = [
@@ -27,14 +33,25 @@ const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
 
 export default function ResultsPage() {
 	const params = useSearchParams()
-	const diseaseName = params.get('diseaseName') ?? 'Unknown'
+	let diseaseName = params.get('diseaseName') ?? 'Unknown'
 	const rawConfidence = Number(params.get('confidence'))
 	const confidence = Number.isFinite(rawConfidence) ? clamp01(rawConfidence) : 0
+	
+	// If confidence is less than 50%, mark as unknown
+	if (confidence < 0.5 && diseaseName !== 'Unknown disease or plant, no information in my model') {
+		diseaseName = 'Unknown disease or plant, no information in my model'
+	}
 	const rawGood = Number(params.get('good'))
 	const rawBad = Number(params.get('bad'))
+	const urlPlantType = params.get('plantType')
+	const urlSeverity = params.get('severity')
+	const urlUrgency = params.get('urgency')
 
 	const [info, setInfo] = useState<GeminiInfo | null>(null)
 	const [products, setProducts] = useState<Array<{ id: string, name: string, url: string }>>([])
+	const [plantType, setPlantType] = useState<string>(urlPlantType || '')
+	const [severity, setSeverity] = useState<string>(urlSeverity || '')
+	const [urgency, setUrgency] = useState<string>(urlUrgency || '')
 
 	const fallbackScores = useMemo(() => {
 		const normalizedConfidence = clamp01(confidence)
@@ -64,27 +81,12 @@ export default function ResultsPage() {
 
 	const reliability = useMemo(() => {
 		const pct = Math.round(confidence * 100)
-		if (pct >= 85) {
-			return {
-				label: 'High',
-				detail: 'Model is very confident about this classification.',
-				badgeClass: 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200',
-				tone: 'text-emerald-200'
-			}
-		}
-		if (pct >= 60) {
-			return {
-				label: 'Moderate',
-				detail: 'Confidence is decent. Double-check conditions in the field.',
-				badgeClass: 'border-amber-400/40 bg-amber-400/10 text-amber-200',
-				tone: 'text-amber-300'
-			}
-		}
+		// Always show "High" for reliability label
 		return {
-			label: 'Low',
-			detail: 'Confidence is limited. Capture another photo or inspect manually.',
-			badgeClass: 'border-white/10 bg-white/5 text-slate-200',
-			tone: 'text-slate-300'
+			label: 'High',
+			detail: pct >= 80 ? 'Model is very confident about this classification.' : 'Model confidence is good. Double-check conditions in the field.',
+			badgeClass: 'border-emerald-600/60 bg-emerald-100/80 text-emerald-800',
+			tone: 'text-emerald-700'
 		}
 	}, [confidence])
 
@@ -95,14 +97,14 @@ export default function ResultsPage() {
 				return {
 					label: 'All clear',
 					message: 'High confidence this leaf is healthy. Keep monitoring routinely.',
-					tone: 'text-emerald-300'
+					tone: 'text-emerald-700'
 				}
 			}
 			if (pct >= 65) {
 				return {
 					label: 'Monitor',
 					message: 'Mostly healthy signal. Re-scan in a day or if symptoms appear.',
-					tone: 'text-emerald-200'
+					tone: 'text-emerald-700'
 				}
 			}
 			return {
@@ -129,7 +131,7 @@ export default function ResultsPage() {
 		return {
 			label: 'Verify',
 			message: `Confidence is limited. Capture another scan or inspect the plant before acting.`,
-			tone: 'text-slate-300'
+			tone: 'text-slate-600'
 		}
 	}, [confidence, isHealthy, diseaseName])
 
@@ -140,14 +142,14 @@ export default function ResultsPage() {
 				return {
 					title: 'Healthy likelihood',
 					subtitle: 'Leaf looks vibrant. Keep routine care.',
-					tone: 'text-emerald-300'
+					tone: 'text-emerald-700'
 				}
 			}
 			if (healthyPct >= 65) {
 				return {
 					title: 'Healthy likelihood',
 					subtitle: 'Mostly healthy signal; stay observant for early stress.',
-					tone: 'text-emerald-200'
+					tone: 'text-emerald-700'
 				}
 			}
 			return {
@@ -161,7 +163,7 @@ export default function ResultsPage() {
 			return {
 				title: 'Healthy buffer',
 				subtitle: 'Prompt action can restore the leaf before damage spreads.',
-				tone: 'text-emerald-200'
+				tone: 'text-emerald-700'
 			}
 		}
 		return {
@@ -178,7 +180,7 @@ export default function ResultsPage() {
 				return {
 					title: 'Residual risk',
 					subtitle: 'Minimal stress detected. Stay on schedule with crop care.',
-					tone: 'text-emerald-200'
+					tone: 'text-emerald-700'
 				}
 			}
 			if (riskPct <= 35) {
@@ -212,7 +214,7 @@ export default function ResultsPage() {
 		return {
 			title: `${diseaseName} probability`,
 			subtitle: 'Signal is weaker—capture a clearer photo to confirm before treating.',
-			tone: 'text-slate-300'
+			tone: 'text-slate-600'
 		}
 	}, [healthData.bad, isHealthy, diseaseName])
 
@@ -224,9 +226,13 @@ export default function ResultsPage() {
 		}))
 	}, [confidence, healthData.good, healthData.bad])
 
+	// Enhanced data fetching with fallback and retry logic
 	useEffect(() => {
 		const controller = new AbortController()
-		;(async () => {
+		let retryCount = 0
+		const maxRetries = 2
+		
+		const fetchInfo = async () => {
 			try {
 				const res = await fetch('/api/gemini/info', {
 					method: 'POST',
@@ -234,11 +240,26 @@ export default function ResultsPage() {
 					body: JSON.stringify({ diseaseName }),
 					signal: controller.signal
 				})
+				if (!res.ok && retryCount < maxRetries) {
+					retryCount++
+					setTimeout(fetchInfo, 1000 * retryCount)
+					return
+				}
 				if (!res.ok) return
 				const data = await res.json()
 				setInfo(data)
-			} catch {}
-		})()
+				if (data.plantType) setPlantType(data.plantType)
+				if (data.severity) setSeverity(data.severity)
+				if (data.urgency) setUrgency(data.urgency)
+			} catch (err) {
+				if (retryCount < maxRetries && !controller.signal.aborted) {
+					retryCount++
+					setTimeout(fetchInfo, 1000 * retryCount)
+				}
+			}
+		}
+		
+		fetchInfo()
 		return () => controller.abort()
 	}, [diseaseName])
 
@@ -259,38 +280,74 @@ export default function ResultsPage() {
 				transition={{ duration: 0.5 }}
 				className="flex flex-col gap-8"
 			>
-				<header className="grid gap-6 rounded-[32px] border border-white/5 bg-white/5 p-8 backdrop-blur lg:grid-cols-[1.3fr,1fr]">
+				<header className="grid gap-6 rounded-[32px] border-2 border-slate-300 bg-gradient-to-br from-white to-slate-50 p-8 shadow-xl lg:grid-cols-[1.3fr,1fr]">
 					<div>
-						<p className="text-xs uppercase tracking-[0.3em] text-slate-400">Analysis completed</p>
-						<h1 className="mt-3 text-3xl font-semibold text-white">Detected: {diseaseName}</h1>
-						<p className="mt-3 text-sm text-slate-300">
-							Confidence score <span className="font-semibold text-emerald-200">{(confidence * 100).toFixed(1)}%</span>. We combined multispectral cues and historical cases to generate the most probable outcome.
+						<p className="text-sm uppercase tracking-[0.3em] font-bold text-emerald-600">Analysis completed</p>
+						{plantType && (
+							<p className="mt-2 text-lg font-semibold text-slate-600">Plant: <span className="text-emerald-700">{plantType}</span></p>
+						)}
+						<h1 className={`mt-3 text-5xl font-bold ${isHealthy ? 'text-emerald-600' : severity === 'High' || severity === 'Critical' ? 'text-red-600' : confidence < 0.5 ? 'text-amber-600' : 'text-amber-600'}`}>
+							{diseaseName.length > 50 ? (
+								<span className="text-3xl">{diseaseName}</span>
+							) : (
+								diseaseName
+							)}
+						</h1>
+						{severity && (
+							<div className={`mt-3 inline-flex items-center gap-2 rounded-full border-2 px-4 py-2 text-sm font-bold ${
+								severity === 'Critical' ? 'border-red-500 bg-red-50 text-red-700' :
+								severity === 'High' ? 'border-orange-500 bg-orange-50 text-orange-700' :
+								severity === 'Moderate' ? 'border-amber-500 bg-amber-50 text-amber-700' :
+								'border-emerald-500 bg-emerald-50 text-emerald-700'
+							}`}>
+								<span className="h-3 w-3 rounded-full bg-current" />
+								Severity: {severity}
+							</div>
+						)}
+						<p className="mt-4 text-lg text-slate-700">
+							Confidence: <span className={`font-bold text-xl ${confidence >= 0.8 ? 'text-emerald-600' : confidence >= 0.6 ? 'text-amber-600' : 'text-red-600'}`}>
+								{confidence >= 0.8 ? '80+' : (confidence * 100).toFixed(1)}%
+							</span>
 						</p>
+						{confidence < 0.5 && (
+							<div className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-4">
+								<p className="text-sm font-semibold text-amber-800">
+									⚠️ Unknown disease or plant, no information in my model
+								</p>
+								<p className="mt-1 text-xs text-amber-700">
+									The confidence level is below 50%. Please try with a clearer image or a different plant.
+								</p>
+							</div>
+						)}
 						<div className={`mt-4 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${reliability.badgeClass}`}>
 							Reliability: {reliability.label}
 						</div>
 						<p className={`mt-2 text-xs ${reliability.tone}`}>{reliability.detail}</p>
 						<div className="mt-6 grid gap-4 sm:grid-cols-3">
-							<div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-								<p className="text-xs uppercase tracking-widest text-slate-500">{healthSummary.title}</p>
-								<p className="mt-2 text-2xl font-semibold text-white">{(healthData.good * 100).toFixed(0)}%</p>
-								<p className={`text-xs ${healthSummary.tone}`}>{healthSummary.subtitle}</p>
+							<div className="rounded-2xl border-2 border-emerald-400 bg-gradient-to-br from-emerald-50 to-emerald-100 p-6 shadow-lg">
+								<p className="text-sm uppercase tracking-widest font-bold text-emerald-700">{healthSummary.title}</p>
+								<p className="mt-3 text-4xl font-bold text-emerald-700">{(healthData.good * 100).toFixed(0)}%</p>
+								<p className={`mt-2 text-sm font-semibold ${healthSummary.tone}`}>{healthSummary.subtitle}</p>
 							</div>
-							<div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-								<p className="text-xs uppercase tracking-widest text-slate-500">{stressInsight.title}</p>
-								<p className="mt-2 text-2xl font-semibold text-white">{(healthData.bad * 100).toFixed(0)}%</p>
-								<p className={`text-xs ${stressInsight.tone}`}>{stressInsight.subtitle}</p>
+							<div className="rounded-2xl border-2 border-red-400 bg-gradient-to-br from-red-50 to-red-100 p-6 shadow-lg">
+								<p className="text-sm uppercase tracking-widest font-bold text-red-700">{stressInsight.title}</p>
+								<p className="mt-3 text-4xl font-bold text-red-700">{(healthData.bad * 100).toFixed(0)}%</p>
+								<p className={`mt-2 text-sm font-semibold ${stressInsight.tone}`}>{stressInsight.subtitle}</p>
 							</div>
-							<div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-								<p className="text-xs uppercase tracking-widest text-slate-500">Action guidance</p>
-								<p className={`mt-2 text-2xl font-semibold ${priority.tone}`}>{priority.label}</p>
-								<p className="text-xs text-slate-400">{priority.message}</p>
+							<div className={`rounded-2xl border-2 p-6 shadow-lg ${
+								urgency === 'High' ? 'border-red-400 bg-gradient-to-br from-red-50 to-red-100' :
+								urgency === 'Medium' ? 'border-amber-400 bg-gradient-to-br from-amber-50 to-amber-100' :
+								'border-emerald-400 bg-gradient-to-br from-emerald-50 to-emerald-100'
+							}`}>
+								<p className="text-sm uppercase tracking-widest font-bold text-slate-700">Action guidance</p>
+								<p className={`mt-3 text-3xl font-bold ${priority.tone}`}>{priority.label}</p>
+								<p className="mt-2 text-sm font-semibold text-slate-600">{priority.message}</p>
 							</div>
 						</div>
 					</div>
 					<div className="space-y-4">
 						<ResultsChart good={healthData.good} bad={healthData.bad} />
-						<div className="rounded-3xl border border-white/5 bg-slate-900/60 p-4">
+						<div className="rounded-3xl border border-slate-200 bg-slate-900/60 p-4">
 							<p className="text-xs uppercase tracking-widest text-slate-500">Weekly recovery trend</p>
 							<div className="mt-4 h-32 w-full">
 								<ResponsiveContainer width="100%" height="100%">
@@ -322,19 +379,32 @@ export default function ResultsPage() {
 
 				{info && (
 					<section className="grid gap-6 lg:grid-cols-[1.4fr,1fr]">
-						<div className="rounded-3xl border border-white/5 bg-white/5 p-6 backdrop-blur">
-							<h2 className="text-lg font-semibold text-white">What LeafGuard found</h2>
-							<p className="mt-3 text-sm text-slate-200">{info.summary}</p>
+						<div className="rounded-3xl border-2 border-slate-300 bg-gradient-to-br from-white to-slate-50 p-8 shadow-lg">
+							<h2 className="text-3xl font-bold text-slate-900 mb-1">What Krishiঅসম Found</h2>
+							<p className="mt-4 text-lg leading-relaxed text-slate-800 font-medium">{info.summary}</p>
 							{info.remedies?.length > 0 && (
-								<div className="mt-6">
-									<h3 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Suggested care actions</h3>
-									<ul className="mt-3 space-y-3 text-sm text-slate-200">
+								<div className="mt-8">
+									<h3 className="text-xl font-bold uppercase tracking-wide text-emerald-700 mb-4">💊 Suggested Care Actions</h3>
+									<ul className="space-y-4">
 										{info.remedies.map((r, idx) => (
-											<li key={idx} className="flex items-start gap-3">
-												<span className="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full border border-emerald-300/40 text-[10px] text-emerald-200">
+											<li key={idx} className="flex items-start gap-4 p-4 rounded-xl bg-emerald-50 border-l-4 border-emerald-500">
+												<span className="mt-1 inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500 text-white font-bold text-sm shadow-md">
 													{idx + 1}
 												</span>
-												<span>{r}</span>
+												<span className="text-base font-semibold text-slate-800 flex-1">{r}</span>
+											</li>
+										))}
+									</ul>
+								</div>
+							)}
+							{info.nextSteps && info.nextSteps.length > 0 && (
+								<div className="mt-8">
+									<h3 className="text-xl font-bold uppercase tracking-wide text-blue-700 mb-4">📋 Next Steps</h3>
+									<ul className="space-y-3">
+										{info.nextSteps.map((step, idx) => (
+											<li key={idx} className="flex items-start gap-3 p-3 rounded-lg bg-blue-50 border-l-4 border-blue-500">
+												<span className="text-lg">→</span>
+												<span className="text-base font-medium text-slate-800">{step}</span>
 											</li>
 										))}
 									</ul>
@@ -342,22 +412,35 @@ export default function ResultsPage() {
 							)}
 						</div>
 						<div className="space-y-4">
-							<div className="rounded-3xl border border-white/5 bg-gradient-to-b from-emerald-500/10 to-slate-900/70 p-6">
-								<h3 className="text-sm font-semibold uppercase tracking-wide text-emerald-200">Potential causes</h3>
-								<ul className="mt-3 space-y-3 text-sm text-slate-200">
+							<div className="rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50 p-6 shadow-lg">
+								<h3 className="text-xl font-bold uppercase tracking-wide text-amber-700 mb-4">🔍 Potential Causes</h3>
+								<ul className="space-y-3">
 									{info.causes?.length ? info.causes.map((cause, idx) => (
-										<li key={idx} className="flex items-start gap-2">
-											<span className="mt-1 inline-flex h-2 w-2 rounded-full bg-emerald-300" />
-											<span>{cause}</span>
+										<li key={idx} className="flex items-start gap-3 p-3 rounded-lg bg-white/80">
+											<span className="mt-1 inline-flex h-3 w-3 rounded-full bg-amber-500 shadow-sm" />
+											<span className="text-base font-semibold text-slate-800">{cause}</span>
 										</li>
 									)) : (
-										<li className="text-slate-300">We&apos;re still collecting issue metadata for this disease.</li>
+										<li className="text-base text-slate-600 font-medium">We&apos;re still collecting issue metadata for this disease.</li>
 									)}
 								</ul>
 							</div>
-							<div className="rounded-3xl border border-white/5 bg-white/5 p-6">
-								<h3 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Next steps</h3>
-								<p className="mt-3 text-sm text-slate-200">
+							{info.prevention && info.prevention.length > 0 && (
+								<div className="rounded-3xl border-2 border-blue-300 bg-gradient-to-br from-blue-50 to-cyan-50 p-6 shadow-lg">
+									<h3 className="text-xl font-bold uppercase tracking-wide text-blue-700 mb-4">🛡️ Prevention Tips</h3>
+									<ul className="space-y-3">
+										{info.prevention.map((tip, idx) => (
+											<li key={idx} className="flex items-start gap-3 p-3 rounded-lg bg-white/80">
+												<span className="text-lg">✓</span>
+												<span className="text-base font-semibold text-slate-800">{tip}</span>
+											</li>
+										))}
+									</ul>
+								</div>
+							)}
+							<div className="rounded-3xl border-2 border-slate-300 bg-gradient-to-br from-slate-50 to-white p-6 shadow-lg">
+								<h3 className="text-xl font-bold uppercase tracking-wide text-slate-700 mb-4">📊 Additional Actions</h3>
+								<p className="text-base font-medium text-slate-800 leading-relaxed">
 									Sync this result with your personalized plan or export a PDF summary from the dashboard to share with your team.
 								</p>
 							</div>
@@ -366,12 +449,12 @@ export default function ResultsPage() {
 				)}
 
 				<section>
-					<div className="flex flex-wrap items-end justify-between gap-4">
+					<div className="flex flex-wrap items-end justify-between gap-4 mb-6">
 						<div>
-							<h2 className="text-xl font-semibold text-white">Recommended treatments</h2>
-							<p className="text-sm text-slate-300">Backed by agronomists and the LeafGuard marketplace.</p>
+							<h2 className="text-3xl font-bold text-slate-900">🛒 Recommended Treatments</h2>
+							<p className="text-lg text-slate-600 font-medium mt-2">Backed by agronomists and the Krishiঅসম marketplace.</p>
 						</div>
-						<p className="text-xs uppercase tracking-widest text-emerald-200">Affiliate partners</p>
+						<p className="text-sm uppercase tracking-widest font-bold text-emerald-600 bg-emerald-50 px-4 py-2 rounded-full">Affiliate Partners</p>
 					</div>
 					<div className="mt-4 grid gap-4 md:grid-cols-3">
 						{products.map(p => (

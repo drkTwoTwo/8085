@@ -210,17 +210,17 @@ export default function DashboardPage() {
 				transition={{ duration: 0.5 }}
 				className="flex flex-col gap-10"
 			>
-				<section className="rounded-[32px] border border-white/5 bg-white/5 p-8 backdrop-blur">
+				<section className="rounded-[32px] border border-slate-200 bg-white/80 p-8 backdrop-blur">
 					<div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
 						<div>
 							<p className="text-xs uppercase tracking-[0.3em] text-emerald-200">Operations hub</p>
-							<h1 className="mt-2 text-4xl font-semibold text-white">Plant health dashboard</h1>
-							<p className="mt-4 max-w-2xl text-sm text-slate-300">
+							<h1 className="mt-2 text-4xl font-semibold text-slate-900">Plant health dashboard</h1>
+							<p className="mt-4 max-w-2xl text-sm text-slate-600">
 								Monitor leaf diagnostics across every block, identify the most common stressors, and share insights with your agronomy team in real time.
 							</p>
 						</div>
 						<div className="flex flex-wrap gap-3">
-							<button className="rounded-2xl border border-white/10 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition hover:border-white/30 hover:bg-white/15">
+							<button className="rounded-2xl border border-slate-300 bg-white/10 px-4 py-2 text-xs font-semibold text-slate-900 transition hover:border-white/30 hover:bg-white/15">
 								Download report
 							</button>
 							<button className="rounded-2xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400">
@@ -229,8 +229,8 @@ export default function DashboardPage() {
 						</div>
 					</div>
 					{userState === 'signed_out' && (
-						<div className="mt-6 rounded-2xl border border-white/10 bg-slate-950/60 p-6 text-sm text-slate-200">
-							Sign in to view your crop activity summary. Once you scan leaves with LeafGuard, your metrics and charts will appear here automatically.
+						<div className="mt-6 rounded-2xl border border-slate-300 bg-white/60 p-6 text-sm text-slate-700">
+							Sign in to view your crop activity summary. Once you scan leaves with Krishiঅসম, your metrics and charts will appear here automatically.
 						</div>
 					)}
 					{error && (
@@ -244,20 +244,20 @@ export default function DashboardPage() {
 					<>
 						<section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 							{cardMetrics.map(metric => (
-								<div key={metric.title} className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur">
-									<p className="text-xs uppercase tracking-widest text-slate-400">{metric.title}</p>
-									<p className="mt-3 text-3xl font-semibold text-white">{metric.value}</p>
+								<div key={metric.title} className="rounded-3xl border border-slate-300 bg-white/80 p-6 backdrop-blur">
+									<p className="text-xs uppercase tracking-widest text-slate-500">{metric.title}</p>
+									<p className="mt-3 text-3xl font-semibold text-slate-900">{metric.value}</p>
 									<p className="mt-2 text-xs text-emerald-300">{metric.delta}</p>
 								</div>
 							))}
 						</section>
 
 						<section className="grid gap-6 lg:grid-cols-[1.25fr,0.9fr]">
-							<div className="rounded-3xl border border-white/5 bg-white/5 p-6 backdrop-blur">
+							<div className="rounded-3xl border border-slate-200 bg-white/80 p-6 backdrop-blur">
 								<div className="flex items-center justify-between">
 									<div>
-										<h2 className="text-lg font-semibold text-white">Scanning activity</h2>
-										<p className="text-sm text-slate-400">Monthly scans vs. high-confidence detections.</p>
+										<h2 className="text-lg font-semibold text-slate-900">Scanning activity</h2>
+										<p className="text-sm text-slate-500">Monthly scans vs. high-confidence detections.</p>
 									</div>
 									<span className="rounded-full border border-emerald-300/30 bg-emerald-400/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-emerald-200">
 										Last 6 months
@@ -286,9 +286,9 @@ export default function DashboardPage() {
 							</div>
 
 							<div className="grid gap-6">
-								<div className="rounded-3xl border border-white/5 bg-white/5 p-6 backdrop-blur">
-									<h2 className="text-lg font-semibold text-white">Confidence distribution</h2>
-									<p className="text-sm text-slate-400">Snapshot of model certainty across your scans.</p>
+								<div className="rounded-3xl border border-slate-200 bg-white/80 p-6 backdrop-blur">
+									<h2 className="text-lg font-semibold text-slate-900">Confidence distribution</h2>
+									<p className="text-sm text-slate-500">Snapshot of model certainty across your scans.</p>
 									<div className="mt-6 h-64 w-full">
 										<ResponsiveContainer width="100%" height="100%">
 											<RadialBarChart innerRadius="40%" outerRadius="100%" data={confidenceDistribution} startAngle={90} endAngle={-270}>
@@ -308,9 +308,9 @@ export default function DashboardPage() {
 									</div>
 								</div>
 
-								<div className="rounded-3xl border border-white/5 bg-gradient-to-br from-slate-900/70 to-emerald-500/10 p-6 backdrop-blur">
-									<h2 className="text-lg font-semibold text-white">Next best actions</h2>
-									<ul className="mt-4 space-y-3 text-sm text-slate-200">
+								<div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-900/70 to-emerald-500/10 p-6 backdrop-blur">
+									<h2 className="text-lg font-semibold text-slate-900">Next best actions</h2>
+									<ul className="mt-4 space-y-3 text-sm text-slate-700">
 										{nextActions.map(action => (
 											<li key={action} className="flex items-start gap-3">
 												<span className="mt-1 inline-flex h-2 w-2 rounded-full bg-emerald-300" />
@@ -322,13 +322,13 @@ export default function DashboardPage() {
 							</div>
 						</section>
 
-						<section className="rounded-3xl border border-white/5 bg-white/5 p-6 backdrop-blur">
+						<section className="rounded-3xl border border-slate-200 bg-white/80 p-6 backdrop-blur">
 							<div className="flex flex-wrap items-center justify-between gap-4">
 								<div>
-									<h2 className="text-lg font-semibold text-white">Disease distribution</h2>
-									<p className="text-sm text-slate-400">Where your scans are flagging the most issues.</p>
+									<h2 className="text-lg font-semibold text-slate-900">Disease distribution</h2>
+									<p className="text-sm text-slate-500">Where your scans are flagging the most issues.</p>
 								</div>
-								<div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white">
+								<div className="rounded-2xl border border-slate-300 bg-white/80 px-4 py-2 text-xs font-semibold text-slate-900">
 									{loadingScans ? 'Loading…' : scans.length ? 'Based on your recent scans' : 'Waiting for your first scan'}
 								</div>
 							</div>
@@ -353,7 +353,7 @@ export default function DashboardPage() {
 								</ResponsiveContainer>
 							</div>
 							{!diseaseBreakdown.length && (
-								<p className="mt-4 text-center text-xs text-slate-400">No detections yet — start scanning leaves to populate this chart.</p>
+								<p className="mt-4 text-center text-xs text-slate-500">No detections yet — start scanning leaves to populate this chart.</p>
 							)}
 						</section>
 					</>
@@ -363,18 +363,18 @@ export default function DashboardPage() {
 					<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 						<div>
 							<p className="text-xs uppercase tracking-[0.35em] text-emerald-200">Supported Crops</p>
-							<h2 className="mt-2 text-2xl font-semibold text-white">Optimised today for Assam&apos;s staples</h2>
+							<h2 className="mt-2 text-2xl font-semibold text-slate-900">Optimised today for Assam&apos;s staples</h2>
 						</div>
-						<span className="rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-semibold text-white">
+						<span className="rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-semibold text-slate-900">
 							Rice · Tea · Banana
 						</span>
 					</div>
 					<div className="mt-6 grid gap-4 md:grid-cols-3">
 						{supportedCrops.map(crop => (
-							<div key={crop.name} className="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
-								<p className="text-sm font-semibold text-white">{crop.name}</p>
+							<div key={crop.name} className="rounded-2xl border border-slate-300 bg-white/40 p-4">
+								<p className="text-sm font-semibold text-slate-900">{crop.name}</p>
 								<p className="mt-2 text-xs uppercase tracking-widest text-emerald-200">{crop.badge}</p>
-								<p className="mt-3 text-sm text-slate-200">{crop.description}</p>
+								<p className="mt-3 text-sm text-slate-700">{crop.description}</p>
 							</div>
 						))}
 					</div>
