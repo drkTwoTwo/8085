@@ -60,9 +60,10 @@ export async function POST(req: NextRequest) {
 		- Return ONLY valid JSON, no markdown formatting
 		`
 		
-		// Construct the contents array for Gemini API (correct format with parts)
+		// Construct the contents array for Gemini API (correct format with parts and role)
 		const contents = [
 			{
+				role: 'user' as const,
 				parts: [
 					{
 						inlineData: {
